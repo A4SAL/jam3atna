@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>جمعتنا — منصة ألعاب الجلسات</title>
+  <style>
+    :root{
+      --bg:#090e1f;--panel:#121a35;--panel2:#192449;--line:#ffffff22;
+      --text:#f5f7ff;--muted:#aeb9d9;--gold:#ffd166;--mint:#5eead4;--rose:#fb7185;
+    }
+    body.gold-theme{--bg:#161108;--panel:#241b0c;--panel2:#33250f;--line:#ffd16644;--gold:#ffdf7d}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(circle at 15% 0%,#1d2b5c 0%,var(--bg) 55%);color:var(--text);min-height:100vh}
+    .wrap{max-width:1180px;margin:0 auto;padding:20px 16px 80px}
+    header.top{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:#090e1fd9;border-bottom:1px solid var(--line)}
+    .top-in{max-width:1180px;margin:0 auto;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px}
+    .badge-vip{display:none;padding:3px 9px;border-radius:999px;font-size:11px;background:linear-gradient(135deg,#ffd166,#f59e0b);color:#1f1505;font-weight:900}
+    body.vip-on .badge-vip{display:inline-block}
+    nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+    nav a,.pill{text-decoration:none;color:var(--text);background:#ffffff0d;border:1px solid var(--line);padding:7px 12px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer}
+    .pill.gold{background:linear-gradient(135deg,#ffd166,#ff9f43);color:#1b1306;border:0}
+    .hero{margin:20px 0;padding:24px;border-radius:26px;background:linear-gradient(135deg,#25326b,#121933);border:1px solid var(--line);display:grid;gap:16px}
+    .hero h1{margin:0;font-size:clamp(26px,4vw,40px)}
+    .hero p{margin:0;color:var(--muted);line-height:1.7}
+    .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0}
+    .search{flex:1;min-width:220px;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:#0c1329;color:var(--text);font-size:14px}
+    .filters{display:flex;gap:6px;flex-wrap:wrap}
+    .chip{border:1px solid var(--line);background:#ffffff09;color:var(--text);padding:9px 14px;border-radius:12px;font-weight:700;cursor:pointer}
+    .chip.active{background:linear-gradient(135deg,#ffd166,#ffaa5c);color:#1e1406;border-color:transparent}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+    @media(max-width:920px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:600px){.grid{grid-template-columns:1fr}}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+    .art{height:112px;display:grid;place-items:center;font-size:52px;position:relative;background:linear-gradient(145deg,#ffffff12,#ffffff04)}
+    .tag{position:absolute;top:10px;left:10px;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;background:#090e1fcc;color:var(--gold);border:1px solid #ffd16655}
+    .body{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
+    .body h3{margin:0;font-size:20px;color:var(--gold)}
+    .body p{margin:0;color:var(--muted);font-size:14px;line-height:1.6}
+    .meta{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:#cbd5f5}
+    .foot{display:flex;gap:8px;margin-top:auto;padding-top:10px}
+    .btn{border:1px solid var(--line);background:#ffffff10;color:var(--text);padding:10px 12px;border-radius:12px;font-weight:800;cursor:pointer;flex:1}
+    .btn.play{background:linear-gradient(135deg,#5eead4,#2dd4bf);color:#06231e;border:0}
+    .btn.gold{background:linear-gradient(135deg,#ffd166,#f59e0b);color:#1d1405;border:0}
+    section.box{margin-top:34px;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:22px}
+    section.box h2{margin:0 0 14px;font-size:22px}
+    .store-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+    .item{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    input,textarea,select{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#0b1124;color:var(--text);font-family:inherit}
+    .modal{position:fixed;inset:0;background:#040712cc;display:none;align-items:center;justify-content:center;padding:14px;z-index:50}
+    .modal.open{display:flex}
+    .sheet{width:min(920px,100%);max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:22px;display:flex;flex-direction:column;gap:16px}
+    .sheet-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+    .sc{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px}
+    .sc-top{display:flex;justify-content:space-between;align-items:center;font-weight:800}
+    .sc-ctrl{display:flex;gap:6px;align-items:center}
+    .sc-ctrl input{width:64px;text-align:center;padding:5px}
+    .timer-box{background:#0b1124;border:1px solid var(--line);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+    .bar{height:8px;border-radius:999px;background:#ffffff14;overflow:hidden}
+    .bar>i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#5eead4,#ffd166);transition:width .25s linear}
+    .stage{min-height:240px;background:var(--panel2);border:1px solid var(--line);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:14px;justify-content:center}
+    .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    @media(max-width:600px){.choices{grid-template-columns:1fr}}
+    .board-sg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    .sg-cell{padding:14px;border-radius:16px;border:1px solid var(--line);background:#0c1329;text-align:center;cursor:pointer;font-weight:800}
+    .sg-cell.used{opacity:.35;pointer-events:none}
+    .toast{position:fixed;bottom:18px;left:18px;z-index:80;background:#111936;color:var(--text);border:1px solid var(--gold);padding:12px 16px;border-radius:14px;display:none;font-weight:700}
+    .toast.show{display:block}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="top-in">
+      <div class="brand">
+        <span>🎲 جمعتنا</span>
+        <span class="badge-vip">VIP</span>
+      </div>
+      <nav>
+        <a href="#gamesSec">الألعاب</a>
+        <a href="#storeSec">المتجر</a>
+        <a href="#adsSec">الإعلانات</a>
+        <a href="#sugSec">الاقتراحات</a>
+        <a href="#contactSec">التواصل</a>
+        <span class="pill gold" id="coinPill">🪙 250</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>سهرتك جاهزة — كل لعبة بواجهة لعب مختلفة</h1>
+      <p>اختر لعبتك، عدّل نقاط اللاعبين مباشرة، تحكّم بالمؤقت، واجمع العملات لفتح المزايا.</p>
+      <div class="row">
+        <button class="btn play" type="button" id="randomGameBtn">⚡ لعبة عشوائية فورية</button>
+        <button class="btn" type="button" id="openPlayersBtn">👥 إعداد اللاعبين (<span id="playersCount">4</span>)</button>
+      </div>
+    </section>
+
+    <section id="gamesSec">
+      <div class="controls">
+        <input class="search" id="searchInput" type="search" placeholder="ابحث عن لعبة..." />
+        <div class="filters" id="filters">
+          <button class="chip active" data-filter="all">الكل</button>
+          <button class="chip" data-filter="social">جماعية</button>
+          <button class="chip" data-filter="quiz">أسئلة</button>
+          <button class="chip" data-filter="speed">سرعة</button>
+          <button class="chip" data-filter="sports">رياضة</button>
+          <button class="chip" data-filter="qa">سين جيم</button>
+        </div>
+      </div>
+      <div class="grid" id="gameGrid"></div>
+    </section>
+
+    <section class="box" id="storeSec">
+      <h2>🪙 متجر العملات والمزايا</h2>
+      <div class="row" style="margin-bottom:12px">
+        <button class="btn gold" type="button" id="dailyBtn">🎁 مكافأة يومية (+75)</button>
+        <button class="btn" type="button" id="resetStoreBtn">إعادة ضبط العرض</button>
+      </div>
+      <div class="store-grid" id="storeGrid"></div>
+    </section>
+
+    <section class="box" id="adsSec">
+      <h2>📺 الإعلانات والمكافآت</h2>
+      <p style="color:var(--muted);margin:0 0 12px">شاهد إعلاناً تجريبياً لمدة 5 ثوانٍ واحصل على <strong>+50 عملة</strong>.</p>
+      <button class="btn play" type="button" id="watchAdBtn">مشاهدة إعلان المكافأة (+50)</button>
+    </section>
+
+    <section class="box" id="sugSec">
+      <h2>💡 الاقتراحات</h2>
+      <form id="sugForm" class="row">
+        <input id="sugInput" type="text" placeholder="اقترح لعبة أو فكرة جديدة..." required style="flex:1;min-width:220px" />
+        <button class="btn gold" type="submit" style="flex:0 0 auto">إرسال</button>
+      </form>
+      <ul id="sugList" style="margin:12px 0 0;padding-right:18px;color:var(--muted)"></ul>
+    </section>
+
+    <section class="box" id="contactSec">
+      <h2>📩 التواصل</h2>
+      <div class="row" style="margin-bottom:12px">
+        <button class="btn" type="button" data-copy="support@jam3atna.app" style="flex:0 0 auto">نسخ البريد: support@jam3atna.app</button>
+      </div>
+      <form id="contactForm" class="row">
+        <input id="contactMsg" type="text" placeholder="اكتب رسالتك لفريق جمعتنا..." required style="flex:1;min-width:220px" />
+        <button class="btn play" type="submit" style="flex:0 0 auto">إرسال الرسالة</button>
+      </form>
+    </section>
+  </main>
+
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div>
+          <h2 id="mTitle" style="margin:0"></h2>
+          <small id="mSub" style="color:var(--muted)"></small>
+        </div>
+        <button class="btn" type="button" id="closeModal" style="flex:0 0 auto">✕ إغلاق</button>
+      </div>
+
+      <div id="gameHud" style="display:none;flex-direction:column;gap:12px">
+        <div class="timer-box">
+          <div class="row" style="justify-content:space-between">
+            <strong>⏱️ المؤقت: <span id="timerText">30</span>ث</strong>
+            <div class="row">
+              <button class="btn" type="button" id="tToggle">إيقاف/تشغيل</button>
+              <button class="btn" type="button" id="tAdd">+10ث</button>
+              <button class="btn" type="button" id="tReset">إعادة</button>
+            </div>
+          </div>
+          <div class="bar"><i id="timerBar"></i></div>
+        </div>
+        <div class="scores" id="scoreBoard"></div>
+      </div>
+
+      <div class="stage" id="stage"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'jam3atna_v2';
+    const DEFAULT_STATE = {
+      coins: 250,
+      lastDaily: 0,
+      owned: { hint: false, gold: false, vip: false },
+      equipped: { gold: false, vip: false },
+      players: ['أحمد', 'سارة', 'خالد', 'نورة'],
+      suggestions: []
+    };
+
+    function cloneDefault(){
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function loadState(){
+      try{
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if(!raw || typeof raw !== 'object') return cloneDefault();
+        return {
+          ...DEFAULT_STATE,
+          ...raw,
+          coins: Number.isFinite(Number(raw.coins)) ? Number(raw.coins) : 250,
+          owned: { ...DEFAULT_STATE.owned, ...(raw.owned || {}) },
+          equipped: { ...DEFAULT_STATE.equipped, ...(raw.equipped || {}) },
+          players: Array.isArray(raw.players) && raw.players.length >= 2 ? raw.players.slice(0,20) : [...DEFAULT_STATE.players],
+          suggestions: Array.isArray(raw.suggestions) ? raw.suggestions.slice(0,30) : []
+        };
+      }catch{ return cloneDefault(); }
+    }
+
+    let state = loadState();
+    let scores = [];
+    let activeFilter = 'all';
+    let activeGame = null;
+    let roundIdx = 0;
+    let secretIdx = 0;
+    let secretRevealed = false;
+    let sgUsed = new Set();
+    let sgActive = null;
+    let timerSec = 30, timerMax = 30, timerRunning = false, timerId = null;
+
+    const GAMES = [
+      { id:'spy', name:'المندس', emoji:'🕵️', cat:'social', time:45, desc:'أدوار سرية وتصويت لكشف المندس.' },
+      { id:'sg', name:'سين جيم', emoji:'🎯', cat:'qa', time:40, desc:'لوحة فئات وقيم نقاط للجلسات.' },
+      { id:'career', name:'مسيرة لاعب', emoji:'⚽', cat:'sports', time:35, desc:'خمن اللاعب من تسلسل أنديته ومواسمه.' },
+      { id:'quiz', name:'تحدي المعلومات', emoji:'🧠', cat:'quiz', time:25, desc:'أسئلة اختيارات متعددة سريعة.' },
+      { id:'speed', name:'أسرع إجابة', emoji:'⚡', cat:'speed', time:15, desc:'زر استجابة فوري لتسجيل النقاط.' },
+      { id:'emoji', name:'تخمين الإيموجي', emoji:'🧩', cat:'quiz', time:25, desc:'فك شفرة الفيلم أو المثل من الرموز.' }
+    ];
+
+    const CAREER_DATA = [
+      { clues:['سبورتينغ لشبونة (2002)','مانشستر يونايتد (2003)','ريال مدريد (2009)','يوفنتوس (2018)'], ans:'كريستيانو رونالدو' },
+      { clues:['نيولز أولد بويز','برشلونة (2004)','باريس سان جيرمان (2021)','إنتر ميامي (2023)'], ans:'ليونيل ميسي' },
+      { clues:['المقاولون العرب','بازل (2012)','روما (2015)','ليفربول (2017)'], ans:'محمد صلاح' }
+    ];
+
+    const QUIZ_DATA = [
+      { q:'ما أسرع كوكب في المجموعة الشمسية؟', opts:['عطارد','المريخ','الزهرة','زحل'], ok:0 },
+      { q:'كم عدد لاعبي فريق كرة القدم داخل الملعب؟', opts:['9','10','11','12'], ok:2 },
+      { q:'ما عاصمة اليابان؟', opts:['أوساكا','كيوتو','طوكيو','ناغويا'], ok:2 }
+    ];
+
+    const EMOJI_DATA = [
+      { emojis:'🦁👑🌅', hint:'فيلم أنيميشن كلاسيكي', ans:'الأسد الملك' },
+      { emojis:'🕷️🕸️🏙️', hint:'بطل خارق', ans:'الرجل العنكبوت' },
+      { emojis:'🚀🌕👨‍🚀', hint:'رحلة فضائية', ans:'أبولو 11' }
+    ];
+
+    const SG_BOARD = [
+      { cat:'تاريخ', pts:200, q:'في أي عام هبط الإنسان على القمر؟', a:'1969م' },
+      { cat:'علوم', pts:300, q:'ما العنصر الكيميائي رمزه Au؟', a:'الذهب' },
+      { cat:'جغرافيا', pts:400, q:'ما أطول نهر في العالم؟', a:'النيل' }
+    ];
+
+    const $ = id => document.getElementById(id);
+    function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); syncChrome(); }
+    function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),2400); }
+    function beep(){ try{ const ctx=new (window.AudioContext||window.webkitAudioContext)(); const o=ctx.createOscillator(); o.frequency.value=660; o.connect(ctx.destination); o.start(); setTimeout(()=>{o.stop();ctx.close();},160);}catch{} }
+
+    function syncChrome(){
+      $('coinPill').textContent = `🪙 ${state.coins}`;
+      $('playersCount').textContent = state.players.length;
+      document.body.classList.toggle('gold-theme', Boolean(state.owned.gold && state.equipped.gold));
+      document.body.classList.toggle('vip-on', Boolean(state.owned.vip && state.equipped.vip));
+      renderStore();
+      renderSuggestions();
+    }
+
+    function renderGames(){
+      const q = ($('searchInput').value || '').trim().toLowerCase();
+      const list = GAMES.filter(g => (activeFilter==='all' || g.cat===activeFilter) && (!q || g.name.toLowerCase().includes(q) || g.desc.toLowerCase().includes(q)));
+      $('gameGrid').innerHTML = list.map(g => `
+        <article class="card">
+          <div class="art"><span class="tag">${g.cat}</span>${g.emoji}</div>
+          <div class="body">
+            <h3>${g.name}</h3>
+            <p>${g.desc}</p>
+            <div class="meta"><span>⏱️ ${g.time}ث</span><span>👥 ${state.players.length} لاعبين</span></div>
+            <div class="foot">
+              <button class="btn play" type="button" data-play="${g.id}">العبها</button>
+              <button class="btn" type="button" data-how="${g.id}">شرح</button>
+            </div>
+          </div>
+        </article>
+      `).join('') || '<p style="color:var(--muted)">لا توجد ألعاب مطابقة.</p>';
+    }
+
+    function renderStore(){
+      const perks = [
+        { id:'hint', title:'تلميح إضافي', price:120, desc:'يفتح تلميحاً مجانياً في مسيرة لاعب والإيموجي.' },
+        { id:'gold', title:'ثيم ذهبي', price:180, desc:'مظهر ذهبي فاخر للمنصة.' },
+        { id:'vip', title:'شارة VIP', price:220, desc:'شارة مميزة بجانب اسم جمعتنا.' }
+      ];
+      $('storeGrid').innerHTML = perks.map(p => {
+        const owned = state.owned[p.id];
+        const eq = state.equipped[p.id];
+        const action = !owned
+          ? `<button class="btn gold" type="button" data-buy="${p.id}" data-price="${p.price}">شراء (${p.price})</button>`
+          : (p.id==='hint' ? `<span style="color:var(--mint);font-weight:800">✓ مفعّل دائماً</span>` : `<button class="btn" type="button" data-eq="${p.id}">${eq?'إلغاء التفعيل':'تفعيل'}</button>`);
+        return `<div class="item"><strong>${p.title}</strong><span style="color:var(--muted);font-size:13px">${p.desc}</span>${action}</div>`;
+      }).join('');
+    }
+
+    function renderSuggestions(){
+      $('sugList').innerHTML = state.suggestions.map(s => `<li>${s.replace(/</g,'&lt;')}</li>`).join('');
+    }
+
+    function renderScores(){
+      $('scoreBoard').innerHTML = scores.map((sc,i)=>`
+        <div class="sc">
+          <div class="sc-top"><span>${state.players[i]}</span><span>${sc}</span></div>
+          <div class="sc-ctrl">
+            <button class="btn" type="button" data-delta="${i}:-1">-1</button>
+            <input type="number" value="${sc}" data-set-score="${i}" />
+            <button class="btn play" type="button" data-delta="${i}:1">+1</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function stopTimer(){ clearInterval(timerId); timerRunning=false; }
+    function updateTimerUI(){
+      $('timerText').textContent = timerSec;
+      $('timerBar').style.width = `${Math.max(0,(timerSec/timerMax)*100)}%`;
+    }
+    function startTimer(sec){
+      stopTimer();
+      timerMax = timerSec = sec;
+      timerRunning = true;
+      updateTimerUI();
+      timerId = setInterval(()=>{
+        if(!timerRunning) return;
+        timerSec--;
+        updateTimerUI();
+        if(timerSec<=0){ stopTimer(); beep(); toast('انتهى وقت الجولة!'); }
+      },1000);
+    }
+
+    function openModal(title, sub, showHud){
+      $('mTitle').textContent = title;
+      $('mSub').textContent = sub;
+      $('gameHud').style.display = showHud ? 'flex' : 'none';
+      $('modal').classList.add('open');
+    }
+
+    function launchGame(id){
+      const g = GAMES.find(x=>x.id===id) || GAMES[0];
+      activeGame = g;
+      roundIdx = 0; secretIdx = 0; secretRevealed = false; sgUsed.clear(); sgActive = null;
+      scores = state.players.map(()=>0);
+      renderScores();
+      openModal(g.name, 'واجهة لعب مخصصة + نقاط حية', true);
+      startTimer(g.time);
+      renderStage();
+    }
+
+    function renderStage(){
+      const st = $('stage');
+      const g = activeGame;
+      if(!g) return;
+
+      if(g.id==='spy'){
+        const p = state.players[secretIdx % state.players.length];
+        const spy = (secretIdx % state.players.length) === 0;
+        st.innerHTML = `
+          <div style="text-align:center">
+            <div style="color:var(--muted)">بطاقة سرية — مرّر الجوال لـ <strong>${p}</strong></div>
+            <h3 style="font-size:28px;margin:14px 0">${secretRevealed ? (spy ? '🕵️ أنت المندس!' : '🏙️ الكلمة: القهوة') : '🔒 اضغط للكشف'}</h3>
+            <div class="row" style="justify-content:center">
+              <button class="btn gold" type="button" id="spyReveal">${secretRevealed?'إخفاء البطاقة':'كشف دوري'}</button>
+              <button class="btn play" type="button" id="spyNext">اللاعب التالي</button>
+            </div>
+          </div>`;
+        $('spyReveal').onclick = ()=>{ secretRevealed=!secretRevealed; renderStage(); };
+        $('spyNext').onclick = ()=>{ secretRevealed=false; secretIdx++; renderStage(); };
+        return;
+      }
+
+      if(g.id==='sg'){
+        if(sgActive){
+          st.innerHTML = `
+            <div><strong>${sgActive.cat} (${sgActive.pts} نقطة)</strong></div>
+            <h3 style="margin:6px 0">${sgActive.q}</h3>
+            <p id="sgAns" style="display:none;color:var(--mint);font-weight:800">الإجابة: ${sgActive.a}</p>
+            <div class="row">
+              <button class="btn" type="button" id="showSgAns">إظهار الإجابة</button>
+              <button class="btn play" type="button" id="awardSg">+1 نقطة للاعب الحالي</button>
+              <button class="btn" type="button" id="backSg">العودة للوحة</button>
+            </div>`;
+          $('showSgAns').onclick = ()=> $('sgAns').style.display='block';
+          $('awardSg').onclick = ()=>{ scores[roundIdx%scores.length]+=1; renderScores(); sgActive=null; renderStage(); };
+          $('backSg').onclick = ()=>{ sgActive=null; renderStage(); };
+          return;
+        }
+        st.innerHTML = `<div class="board-sg">${SG_BOARD.map((c,i)=>`<button class="sg-cell ${sgUsed.has(i)?'used':''}" data-sg="${i}">${c.cat}<br><span style="color:var(--gold)">${c.pts}</span></button>`).join('')}</div>`;
+        st.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.sg; sgUsed.add(i); sgActive=SG_BOARD[i]; renderStage(); });
+        return;
+      }
+
+      if(g.id==='career'){
+        const item = CAREER_DATA[roundIdx % CAREER_DATA.length];
+        const extra = state.owned.hint ? `<div style="color:var(--gold)">💡 تلميح VIP: الحرف الأول «${item.ans[0]}»</div>` : '';
+        st.innerHTML = `
+          <div><strong>مسيرة لاعب — الجولة ${roundIdx+1}</strong></div>
+          <ul style="margin:0;padding-right:20px">${item.clues.map(c=>`<li>${c}</li>`).join('')}</ul>
+          ${extra}
+          <div class="row">
+            <input id="careerGuess" placeholder="اكتب اسم اللاعب..." style="flex:1;min-width:180px" />
+            <button class="btn play" type="button" id="checkCareer">تحقق</button>
+            <button class="btn" type="button" id="nextRound">الجولة التالية</button>
+          </div>
+          <div id="careerRes" style="font-weight:800"></div>`;
+        $('checkCareer').onclick = ()=>{
+          const val = ($('careerGuess').value||'').trim();
+          const ok = val && item.ans.includes(val);
+          if(ok){ scores[roundIdx%scores.length]+=2; renderScores(); }
+          $('careerRes').textContent = ok ? `صحيح! ${item.ans} (+2)` : `الإجابة: ${item.ans}`;
+        };
+        $('nextRound').onclick = ()=>{ roundIdx++; renderStage(); };
+        return;
+      }
+
+      if(g.id==='quiz'){
+        const item = QUIZ_DATA[roundIdx % QUIZ_DATA.length];
+        st.innerHTML = `
+          <h3>${item.q}</h3>
+          <div class="choices">${item.opts.map((o,i)=>`<button class="btn" type="button" data-opt="${i}">${o}</button>`).join('')}</div>`;
+        st.querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>{
+          const ok = +b.dataset.opt === item.ok;
+          if(ok){ scores[roundIdx%scores.length]+=1; renderScores(); toast('إجابة صحيحة +1'); }
+          else toast('إجابة غير صحيحة');
+          roundIdx++; renderStage();
+        });
+        return;
+      }
+
+      if(g.id==='emoji'){
+        const item = EMOJI_DATA[roundIdx % EMOJI_DATA.length];
+        st.innerHTML = `
+          <div style="text-align:center;font-size:48px">${item.emojis}</div>
+          <div style="text-align:center;color:var(--muted)">${item.hint} ${state.owned.hint?`• يبدأ بـ ${item.ans[0]}`:''}</div>
+          <div class="row" style="justify-content:center">
+            <button class="btn play" type="button" id="emOk">تم التخمين (+1)</button>
+            <button class="btn" type="button" id="emNext">تخطي</button>
+          </div>`;
+        $('emOk').onclick = ()=>{ scores[roundIdx%scores.length]+=1; renderScores(); roundIdx++; renderStage(); };
+        $('emNext').onclick = ()=>{ roundIdx++; renderStage(); };
+        return;
+      }
+
+      const turn = state.players[roundIdx % state.players.length];
+      st.innerHTML = `
+        <div style="text-align:center">
+          <div style="color:var(--muted)">منصّة السرعة — الدور على <strong>${turn}</strong></div>
+          <button class="btn play" type="button" id="buzzBtn" style="font-size:22px;padding:20px 32px;margin:16px 0">⚡ اضغط لتسجيل نقطة</button>
+        </div>`;
+      $('buzzBtn').onclick = ()=>{ scores[roundIdx%scores.length]+=1; renderScores(); roundIdx++; beep(); renderStage(); };
+    }
+
+    $('filters').onclick = e=>{
+      const c = e.target.closest('.chip'); if(!c) return;
+      activeFilter = c.dataset.filter;
+      document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===c));
+      renderGames();
+    };
+    $('searchInput').oninput = renderGames;
+    $('gameGrid').onclick = e=>{
+      const play = e.target.closest('[data-play]');
+      const how = e.target.closest('[data-how]');
+      if(play) launchGame(play.dataset.play);
+      if(how){
+        const g = GAMES.find(x=>x.id===how.dataset.how);
+        if(g){ stopTimer(); openModal(`شرح ${g.name}`, g.desc, false); $('stage').innerHTML=`<p style="font-size:18px;line-height:1.8">${g.desc} المؤقت الافتراضي للجولة هو ${g.time} ثانية.</p>`; }
+      }
+    };
+    $('randomGameBtn').onclick = ()=> launchGame(GAMES[Math.floor(Math.random()*GAMES.length)].id);
+    $('openPlayersBtn').onclick = ()=>{
+      stopTimer();
+      openModal('إعداد اللاعبين', 'عدّل الأسماء مفصولة بفاصلة', false);
+      $('stage').innerHTML = `<input id="pInput" value="${state.players.join('، ')}" /><button class="btn play" type="button" id="saveP">حفظ اللاعبين</button>`;
+      $('saveP').onclick = ()=>{
+        const arr = $('pInput').value.split(/[,،]/).map(s=>s.trim()).filter(Boolean).slice(0,20);
+        if(arr.length<2) return toast('أضف لاعبين على الأقل');
+        state.players = arr; saveState(); renderGames(); $('modal').classList.remove('open'); toast('تم تحديث اللاعبين');
+      };
+    };
+
+    $('storeGrid').onclick = e=>{
+      const buy = e.target.closest('[data-buy]');
+      const eq = e.target.closest('[data-eq]');
+      if(buy){
+        const id = buy.dataset.buy, price = +buy.dataset.price;
+        if(state.coins < price) return toast('رصيد العملات غير كافٍ');
+        state.coins -= price; state.owned[id] = true;
+        if(id==='gold'||id==='vip') state.equipped[id] = true;
+        saveState(); toast('تم الشراء والتفعيل');
+      }
+      if(eq){
+        const id = eq.dataset.eq;
+        state.equipped[id] = !state.equipped[id];
+        saveState();
+      }
+    };
+
+    $('dailyBtn').onclick = ()=>{
+      const now = Date.now();
+      if(now - state.lastDaily < 86400000) return toast('المكافأة اليومية متاحة كل 24 ساعة');
+      state.lastDaily = now; state.coins += 75; saveState(); toast('حصلت على +75 عملة');
+    };
+    $('resetStoreBtn').onclick = ()=>{ state = cloneDefault(); saveState(); toast('تمت إعادة الضبط'); };
+
+    $('watchAdBtn').onclick = ()=>{
+      stopTimer();
+      let left = 5;
+      openModal('إعلان مكافأة', 'انتظر 5 ثوانٍ للحصول على +50 عملة', false);
+      $('stage').innerHTML = `<div style="text-align:center;font-size:26px">⏳ متبقي <strong id="adLeft">${left}</strong> ثوانٍ</div>`;
+      const iv = setInterval(()=>{
+        left--;
+        if($('adLeft')) $('adLeft').textContent = left;
+        if(left<=0){ clearInterval(iv); state.coins+=50; saveState(); $('modal').classList.remove('open'); toast('تمت إضافة +50 عملة'); }
+      },1000);
+    };
+
+    $('sugForm').onsubmit = e=>{ e.preventDefault(); const v=$('sugInput').value.trim(); if(!v) return; state.suggestions.unshift(v); $('sugInput').value=''; saveState(); toast('تم حفظ اقتراحك'); };
+    $('contactForm').onsubmit = e=>{ e.preventDefault(); $('contactMsg').value=''; toast('تم إرسال رسالتك بنجاح'); };
+    document.querySelector('[data-copy]').onclick = async e=>{ try{ await navigator.clipboard.writeText(e.currentTarget.dataset.copy); toast('تم نسخ البريد'); }catch{ toast('انسخ: support@jam3atna.app'); } };
+
+    $('scoreBoard').onclick = e=>{ const b=e.target.closest('[data-delta]'); if(!b) return; const [i,d]=b.dataset.delta.split(':').map(Number); scores[i]=Math.max(0,(scores[i]||0)+d); renderScores(); };
+    $('scoreBoard').onchange = e=>{ const inp=e.target.closest('[data-set-score]'); if(!inp) return; scores[+inp.dataset.setScore]=Math.max(0,Number(inp.value)||0); renderScores(); };
+    $('tToggle').onclick = ()=>{ timerRunning=!timerRunning; };
+    $('tAdd').onclick = ()=>{ timerSec+=10; timerMax=Math.max(timerMax,timerSec); updateTimerUI(); };
+    $('tReset').onclick = ()=> startTimer(activeGame ? activeGame.time : 30);
+    $('closeModal').onclick = ()=>{ stopTimer(); $('modal').classList.remove('open'); };
+    $('modal').onclick = e=>{ if(e.target===$('modal')){ stopTimer(); $('modal').classList.remove('open'); } };
+
+    syncChrome();
+    renderGames();
+  </script>
+</body>
+</html>
